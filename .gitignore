@@ -1,0 +1,9 @@
+# Dependencias
+node_modules/
+
+# Sistema
+.DS_Store
+
+# Material de referencia (solo local, no se sube)
+PROMPT_AGENTE_torre-pliegue.md
+torre-pliegue-175.html

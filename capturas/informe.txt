@@ -1,0 +1,36 @@
+✓ imágenes generadas desde el visor: torre-pliegue-34-h.jpg, torre-pliegue-34-v.jpg, torre-pliegue-og.jpg
+✓ modo captura sin errores
+✓ 360px: sin scroll horizontal (scrollWidth 360 ≤ 360)
+✓ 360px: el visor arranca en la primera pantalla (top 297, bottom 737, alto de pantalla 740)
+✓ 360px: con prefers-reduced-motion no hay auto-giro
+✓ 360px: consola sin errores ni avisos
+✓ 768px: sin scroll horizontal (scrollWidth 768 ≤ 768)
+✓ 768px: el visor arranca en la primera pantalla (top 274, bottom 1012, alto de pantalla 1024)
+✓ 768px: con prefers-reduced-motion no hay auto-giro
+✓ 768px: consola sin errores ni avisos
+✓ 1280px: sin scroll horizontal (scrollWidth 1280 ≤ 1280)
+✓ 1280px: el visor arranca en la primera pantalla (top 223, bottom 799, alto de pantalla 800)
+✓ 1280px: con prefers-reduced-motion no hay auto-giro
+✓ tocar un piso muestra nivel, uso, cotas, piso a piso y área → «Nivel 21 · Hotel Cota +82,5 a +85,9 m · piso a piso 3,4 m Planta aprox. 1.090 m² (52 × 30 m)»
+✓ teclado: ↑ desde vacío selecciona Nivel 1 · Lobby
+✓ la lista aísla Hotel (aria-pressed)
+✓ con Hotel aislado, ↑ recorre solo sus pisos (Nivel 16)
+✓ modo Arquitectura activo (quita colores por uso)
+✓ modo Noche activo
+✓ vista frente pulsada
+✓ vista aerea pulsada
+✓ vista peaton pulsada
+✓ vista tres pulsada
+✓ render en pausa con la sección fuera de pantalla
+✓ render se reanuda al volver
+✓ desmontar libera canvas, etiquetas y visor
+✓ 1280px: consola sin errores ni avisos
+✓ sin preferencia de movimiento, Girar arranca activo
+✓ 360px: respaldo muestra torre-pliegue-34-v.jpg y el panel de programa
+✓ 360px: sin WebGL no se descarga three.js (import dinámico)
+✓ 360px respaldo: consola limpia
+✓ 1280px: respaldo muestra torre-pliegue-34-h.jpg y el panel de programa
+✓ 1280px: sin WebGL no se descarga three.js (import dinámico)
+✓ 1280px respaldo: consola limpia
+
+✓ todo en orden

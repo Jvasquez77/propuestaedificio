@@ -1,0 +1,16 @@
+{
+  "name": "torre-pliegue",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Torre Pliegue 175 m: sección 3D interactiva (HTML estático + three.js 0.160.0 por importmap).",
+  "type": "module",
+  "scripts": {
+    "servir": "node tools/servidor.mjs",
+    "prerender": "node tools/prerender.mjs",
+    "capturas": "node tools/capturas.mjs",
+    "verificar": "node tools/prerender.mjs && node tools/capturas.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}
