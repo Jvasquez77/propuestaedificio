@@ -1,6 +1,6 @@
 # Torre Pliegue · sección 3D
 
-Torre de uso mixto de 175,0 m con 45 niveles, 43 de ellos ocupables, y ≈ 42.700 m² de área bruta. Se puede explorar en 3D por usos y alturas.
+Torre de uso mixto de 175,0 m con 45 niveles, 43 de ellos ocupables. Tiene dos velas habitables y estructurales que amplían las plantas de los niveles bajos. Se puede explorar en 3D por usos y alturas.
 Es **HTML estático sin bundler**: three.js 0.160.0 se carga desde jsDelivr con un `importmap`.
 
 ## Verla en local
@@ -21,7 +21,7 @@ Cualquier servidor estático sirve (`python3 -m http.server`, Live Server, etc.)
 | `css/torre-pliegue.css` | Estilos aislados con el prefijo `.tp` |
 | `js/programa.js` | **CONFIG y PROGRAMA: única fuente de datos.** Derivación, formato y textos |
 | `js/torre-pliegue.js` | Componente: controles, carga diferida del visor, respaldo y `desmontar()` |
-| `js/visor.js` | Escena three.js: torre, corona, velas, marquesinas y plaza. Se encarga de pausar y liberar recursos |
+| `js/visor.js` | Escena three.js: torre, plantas de vela, aristas, corona, marquesinas y plaza. Se encarga de pausar y liberar recursos |
 | `js/captura.js` | Genera las imágenes fijas desde el visor (solo con `?captura`) |
 | `img/torre-pliegue-34-h.jpg`, `-34-v.jpg` | Respaldo sin WebGL en vista 3/4 (horizontal y móvil) |
 | `img/torre-pliegue-og.jpg` | og:image de 1200×630 |
@@ -45,9 +45,17 @@ Los archivos de referencia (`torre-pliegue-175.html`, `PROMPT_AGENTE_torre-plieg
 
 En el navegador, la página recalcula todo desde PROGRAMA aunque no corras `prerender`: el 3D, los KPIs, la lista, los totales y las cifras del texto. `prerender` solo hace que el HTML servido coincida.
 
-Las cifras del texto (54 m de ancho máximo, nivel 14, 9,1 m de corona…) están en elementos con `data-tp="clave"`. Las claves salen de `textos()` en `programa.js`. Ninguna cifra está escrita a mano.
+Las cifras del texto (54 m de ancho máximo, nivel 14, 9,1 m de corona, niveles y área de las velas…) están en elementos con `data-tp="clave"`. Las claves salen de `textos()` en `programa.js`. Ninguna cifra está escrita a mano.
 
-**Reglas que no se cambian sin aprobación:** 175,0 m totales, 45 niveles, 43 ocupables, la secuencia y el piso a piso de cada uso, la silueta de hoja, las velas, las marquesinas, la corona facetada y los colores por uso.
+## Velas habitables
+
+Las velas se definen en `CONFIG.velas`. Cada una tiene `xBase` (arista a nivel de plaza), `punta` (cota donde toca la torre), `fondo`, `z` y `desfase`. Con `CONFIG.velaAnchoMin` fijas el ancho mínimo para que una planta de vela sea ocupable.
+
+- **No suman niveles.** Cada planta de vela amplía el nivel de la torre a la misma cota y toma su uso, su color y su piso a piso.
+- **Áreas.** Las de cada nivel y cada uso, y la total, ya incluyen las velas. La tarjeta de piso desglosa torre y vela.
+- **Estructura.** Por encima de la última planta ocupable, la punta es estructural.
+
+**Reglas que no se cambian sin aprobación:** 175,0 m totales, 45 niveles, 43 ocupables, la secuencia y el piso a piso de cada uso, la silueta de hoja, las velas habitables, las marquesinas, la corona facetada y los colores por uso.
 
 ## Marca
 

@@ -51,6 +51,8 @@
 .tp-prog .n{font-weight:700}
 .tp-prog .h{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
 .tp-prog .d{grid-column:2/4;font-size:13px;color:var(--mut)}
+.tp-vel{display:flex;justify-content:space-between;gap:12px;padding:10px 6px;font-size:14px;color:var(--mut);border-top:1px solid var(--line);margin-top:-1px}
+.tp-vel span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
 .tp-tot{display:flex;justify-content:space-between;gap:12px;padding:12px 6px;font-weight:800;border-top:1px solid var(--ink);margin-top:-1px}
 @media(max-width:960px){.tp-main{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){

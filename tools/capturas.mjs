@@ -62,6 +62,8 @@ for (const [w, h] of [[360, 740], [768, 1024], [1280, 800]]) {
     /* teclado */
     await cv.focus(); await page.keyboard.press('Escape'); await page.keyboard.press('ArrowUp');
     ok((await texto(page, '#tp-info')).startsWith('Nivel 1 · Lobby'), 'teclado: ↑ desde vacío selecciona Nivel 1 · Lobby');
+    const t2 = await texto(page, '#tp-info');
+    ok(/torre [\d.]+ m² .* y velas [\d.]+ m²/.test(t2), `las plantas de vela son parte del nivel: «${t2.split('\n').pop()}»`);
     /* aislar un uso */
     await page.click('#tp-prog [data-k="hotel"]');
     ok(await pulsado(page, '#tp-prog [data-k="hotel"]') === 'true', 'la lista aísla Hotel (aria-pressed)');

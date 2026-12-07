@@ -3,7 +3,7 @@
    crearVisor() devuelve { pintar, vista, girar, captura, destruir, activo }. */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { plan } from './programa.js';
+import { plan, velaPlanta, puntaVela } from './programa.js';
 
 const VISTAS = { tres: [[195, 115, 255], [0, 82, 0]], frente: [[0, 95, 360], [0, 88, 0]], aerea: [[260, 320, 230], [0, 60, 0]], peaton: [[64, 2, 150], [0, 100, 0]] };
 const ARCH = '#3b4656';
@@ -35,6 +35,8 @@ export function crearVisor({ fig, datos, estado, reduce = false, girando = !redu
   const texturas = [];
   function tex(w, h, draw, rx, ry) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; texturas.push(t); return t; }
   const mullion = tex(64, 4, g => { g.fillStyle = '#fff'; g.fillRect(0, 0, 64, 4); g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(0, 0, 4, 4); }, 1 / 1.6, 1);
+  const lamas = tex(64, 4, g => { g.fillStyle = '#fff'; g.fillRect(0, 0, 64, 4); g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(0, 0, 22, 4); }, 1 / 1.2, 1);
+  const claro = hex => '#' + new THREE.Color(hex).lerp(new THREE.Color('#ffffff'), .42).getHexString();
   const words = 'plegar doblar habitar papel luz sombra arista hoja aire ciudad borde pliegue';
   const letters = tex(1024, 256, g => { g.fillStyle = '#efede9'; g.fillRect(0, 0, 1024, 256); g.fillStyle = '#3d3a37'; g.font = '700 64px Archivo, Arial, sans-serif'; const w = words.split(' '); for (let r = 0; r < 3; r++) { let s = ''; for (let i = 0; i < 8; i++) s += w[(r * 4 + i) % w.length] + ' '; g.fillText(s, -r * 70, 70 + r * 82); } }, 1 / 24, 1 / 5);
   const setUV = g => { const p = g.attributes.position, uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { uv[i * 2] = p.getX(i) + p.getZ(i); uv[i * 2 + 1] = p.getY(i); } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); };
@@ -54,6 +56,15 @@ export function crearVisor({ fig, datos, estado, reduce = false, girando = !redu
     gm.userData = { prog: p.color, glow: p.luz, k: .3 + rnd() * .7, cel: !!p.celosia };
     const gl = add(prism(plan(f.a - cfg.retiro, f.b - cfg.retiro), f.h - cfg.losa), gm);
     gl.position.y = f.y0 + cfg.losa; gl.userData.f = f; picks.push(gl);
+    /* plantas de vela del mismo nivel: misma losa, mismo vidrio, mismo uso */
+    const mid = f.y0 + f.h / 2;
+    let vm = gm;
+    if (f.velas.length && !p.celosia) { vm = reg(p.id, std({ map: lamas, color: claro(p.color), roughness: .45, metalness: .05 })); vm.userData = { prog: claro(p.color), arq: '#667183', glow: p.luz, k: gm.userData.k }; }
+    for (const x of f.velas) {
+      add(prism(velaPlanta(x.v, mid, 0, cfg), cfg.losa), mats[p.id][0]).position.y = f.y0;
+      const vg = add(prism(velaPlanta(x.v, mid, cfg.retiro, cfg), f.h - cfg.losa), vm);
+      vg.position.y = f.y0 + cfg.losa; vg.userData.f = f; picks.push(vg);
+    }
   }
   /* corona facetada */
   const cp = usos.find(p => p.corona), top = pisos[pisos.length - 1];
@@ -63,10 +74,28 @@ export function crearVisor({ fig, datos, estado, reduce = false, girando = !redu
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); setUV(g);
     const cm = reg(cp.id, std({ map: letters, color: 0xe9e5df, side: THREE.DoubleSide })); cm.userData = { cel: true, crown: true }; add(g, cm);
   }
-  /* velas, marquesinas, plaza estratificada */
+  /* velas habitables: arista estructural de la plaza a la torre y punta maciza sobre la última planta */
   const paper = reg('otros', std({ color: 0xf4f2ee, side: THREE.DoubleSide }));
-  fold([[-50, 0, -22], [-22, 0, -24], [-36, 0, 0], [-74, 118, -14]], paper);
-  fold([[22, 0, -24], [50, 0, -20], [36, 0, -2], [62, 96, -18]], paper);
+  const estructura = reg('otros', std({ color: 0xf7f5f1, roughness: .7 }));
+  function aguja(base, apex, m) {
+    const pos = [];
+    for (let i = 0; i < base.length; i++) pos.push(...base[i], ...base[(i + 1) % base.length], ...apex);
+    for (let i = 1; i < base.length - 1; i++) pos.push(...base[0], ...base[i + 1], ...base[i]);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); setUV(g); return add(g, m);
+  }
+  function barra(p0, p1, grosor, m) {
+    const A = new THREE.Vector3(...p0), B = new THREE.Vector3(...p1), dir = B.clone().sub(A);
+    const x = add(new THREE.BoxGeometry(grosor, dir.length(), grosor), m);
+    x.position.copy(A).add(B).multiplyScalar(.5); x.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize()); return x;
+  }
+  for (const v of datos.velas) {
+    const tip = puntaVela(v, cfg), y0 = v.tope || 0;
+    aguja(velaPlanta(v, y0, 0, cfg).map(([x, z]) => [x, y0, z]), tip, paper);
+    for (const k of [-1, 1]) {
+      const [, o1, o2] = velaPlanta(v, 0, 0, cfg), base = k < 0 ? o1 : o2;
+      barra([base[0], 0, base[1]], tip, 1.3, estructura);
+    }
+  }
   fold([[-12, 7.5, 4], [-10, 7.2, 22], [-12, 4.5, 13], [-90, .3, 42]], paper);
   fold([[12, 7.5, 6], [10, 7.2, 24], [12, 4.5, 15], [70, .3, 52]], paper);
   const plinth = [[-62, -42], [30, -50], [72, -14], [60, 42], [4, 58], [-58, 38]], plm = reg('otros', std({ color: 0xebe7e1 }));
@@ -77,10 +106,11 @@ export function crearVisor({ fig, datos, estado, reduce = false, girando = !redu
   for (let c = 0, k = 0; c < 30 && k < 400; k++) { const t = rnd() * Math.PI * 2, r = 105 + rnd() * 60, x = Math.cos(t) * r, z = Math.sin(t) * r; if (x < -40 && z > -10 && z < 60) continue; const b = add(ball, treeM); const s = .7 + rnd() * .6; b.scale.setScalar(s); b.position.set(x, -1.5 + 4 + 5 * s, z); c++; }
 
   /* etiquetas de uso junto a la silueta (decorativas: la lista ya da la información) */
+  const alcance = y => Math.max(cfg.semiancho(y), ...datos.velas.filter(v => y < (v.tope || 0)).map(v => Math.abs(velaPlanta(v, y, 0, cfg)[1][0])));
   const labs = usos.filter(p => (p.corona ? p.altura : p.niveles * p.ppp) >= 9).map(p => {
     const el = document.createElement('div'); el.className = 'tp-lab'; el.setAttribute('aria-hidden', 'true');
     const i = document.createElement('i'); i.style.background = p.color; el.append(i, p.nombre); fig.append(el);
-    const mid = (p.base + p.tope) / 2; return { p, el, mid, a: p.corona ? 6 : cfg.semiancho(mid) };
+    const mid = (p.base + p.tope) / 2; return { p, el, mid, a: p.corona ? 6 : alcance(mid) };
   });
 
   /* estado visual: aislar uso, programa/arquitectura, noche */
@@ -91,7 +121,7 @@ export function crearVisor({ fig, datos, estado, reduce = false, girando = !redu
     for (const k in mats) for (const m of mats[k]) {
       const u = m.userData, dim = cur && k !== cur;
       m.transparent = !!dim; m.opacity = dim ? .12 : 1; m.depthWrite = !dim;
-      if (u.prog) m.color.set(prog ? u.prog : (u.cel ? '#dedad4' : ARCH));
+      if (u.prog) m.color.set(prog ? u.prog : (u.cel ? '#dedad4' : (u.arq || ARCH)));
       m.emissive.set(noche && (u.glow || u.crown) ? (u.glow || '#ffcf8a') : '#000'); m.emissiveIntensity = u.crown ? .35 : (u.k || 1) * .8;
       if (u.cel && !u.crown) m.emissive.set('#000');
       m.needsUpdate = true;
@@ -108,8 +138,11 @@ export function crearVisor({ fig, datos, estado, reduce = false, girando = !redu
   function seleccionar(f) {
     sel = f || null;
     if (!sel) { edge.visible = false; alPiso(null); return; }
-    const base = prism(plan(sel.a + .3, sel.b + .3), sel.h);
-    edge.geometry.dispose(); edge.geometry = new THREE.EdgesGeometry(base); base.dispose();
+    const mid = sel.y0 + sel.h / 2, pos = [];
+    for (const g of [prism(plan(sel.a + .3, sel.b + .3), sel.h), ...sel.velas.map(x => prism(velaPlanta(x.v, mid, -.3, cfg), sel.h))]) {
+      const e = new THREE.EdgesGeometry(g); pos.push(...e.attributes.position.array); e.dispose(); g.dispose();
+    }
+    edge.geometry.dispose(); edge.geometry = new THREE.BufferGeometry(); edge.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     edge.position.y = sel.y0; edge.visible = true; alPiso(sel);
   }
   const candidatos = () => estado.cur ? pisos.filter(f => f.p.id === estado.cur) : pisos;

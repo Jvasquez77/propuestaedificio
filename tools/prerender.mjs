@@ -10,7 +10,7 @@ const problema = aviso(d);
 if (problema) { console.error(`✗ ${problema}. No se escribió index.html.`); process.exit(1); }
 
 const base = (process.env.TP_URL || '').replace(/\/?$/, process.env.TP_URL ? '/' : '');
-const desc = `Concepto de rascacielos de uso mixto de ${t.altura}, ${t.niveles} (${t.ocupables}) y ${t.area} de área bruta, nacido de una escultura de papel plegado. Explora el modelo 3D por usos y alturas.`;
+const desc = `Concepto de rascacielos de uso mixto de ${t.altura}, ${t.niveles} (${t.ocupables}) y ${t.area} de área bruta, nacido de una escultura de papel plegado, con dos velas habitables y estructurales. Explora el modelo 3D por usos y alturas.`;
 const head = [
   `<title>Torre Pliegue · ${esc(t.altura)}</title>`,
   `<meta name="description" content="${esc(desc)}">`,

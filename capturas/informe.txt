@@ -1,7 +1,7 @@
 ✓ imágenes generadas desde el visor: torre-pliegue-34-h.jpg, torre-pliegue-34-v.jpg, torre-pliegue-og.jpg
 ✓ modo captura sin errores
 ✓ 360px: sin scroll horizontal (scrollWidth 360 ≤ 360)
-✓ 360px: el visor arranca en la primera pantalla (top 297, bottom 737, alto de pantalla 740)
+✓ 360px: el visor arranca en la primera pantalla (top 272, bottom 712, alto de pantalla 740)
 ✓ 360px: con prefers-reduced-motion no hay auto-giro
 ✓ 360px: consola sin errores ni avisos
 ✓ 768px: sin scroll horizontal (scrollWidth 768 ≤ 768)
@@ -13,6 +13,7 @@
 ✓ 1280px: con prefers-reduced-motion no hay auto-giro
 ✓ tocar un piso muestra nivel, uso, cotas, piso a piso y área → «Nivel 21 · Hotel Cota +82,5 a +85,9 m · piso a piso 3,4 m Planta aprox. 1.090 m² (52 × 30 m)»
 ✓ teclado: ↑ desde vacío selecciona Nivel 1 · Lobby
+✓ las plantas de vela son parte del nivel: «Planta aprox. 1.740 m²: torre 880 m² (38 × 33 m) y velas 860 m²»
 ✓ la lista aísla Hotel (aria-pressed)
 ✓ con Hotel aislado, ↑ recorre solo sus pisos (Nivel 16)
 ✓ modo Arquitectura activo (quita colores por uso)
